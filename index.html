@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Coin Flip — Lempar Koin</title>
+    <meta
+      name="description"
+      content="Animasi lempar koin dengan tracking statistik."
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      :root {
+        --bg: #111;
+        --gold: #ffd700;
+        --silver: #c0c0c0;
+        --dim: #555;
+        --font: "Outfit", sans-serif;
+        --mono: "DM Mono", monospace;
+      }
+      body {
+        font-family: var(--font);
+        background: var(--bg);
+        color: #fff;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+      }
+      .badge {
+        position: fixed;
+        top: 16px;
+        left: 16px;
+        font-family: var(--mono);
+        font-size: 9px;
+        color: var(--dim);
+        text-transform: uppercase;
+        letter-spacing: 2px;
+      }
+
+      .game {
+        text-align: center;
+        padding: 20px;
+        max-width: 400px;
+        width: 100%;
+      }
+      h1 {
+        font-size: clamp(28px, 6vw, 44px);
+        font-weight: 800;
+        letter-spacing: -1px;
+        margin-bottom: 4px;
+      }
+      h1 span {
+        color: var(--gold);
+      }
+      .subtitle {
+        color: var(--dim);
+        font-size: 13px;
+        margin-bottom: clamp(24px, 4vw, 40px);
+      }
+
+      .coin-container {
+        perspective: 600px;
+        margin: clamp(20px, 4vw, 40px) 0;
+      }
+      .coin {
+        width: clamp(140px, 30vw, 180px);
+        height: clamp(140px, 30vw, 180px);
+        margin: 0 auto;
+        position: relative;
+        transform-style: preserve-3d;
+        transition: transform 0.1s;
+      }
+      .coin.flipping {
+        animation: flip 1s ease-out forwards;
+      }
+      .coin-face {
+        position: absolute;
+        inset: 0;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: clamp(40px, 8vw, 56px);
+        font-weight: 800;
+        backface-visibility: hidden;
+        border: 4px solid rgba(255, 255, 255, 0.2);
+      }
+      .coin-heads {
+        background: linear-gradient(135deg, #ffd700, #b8860b);
+        color: #fff;
+      }
+      .coin-tails {
+        background: linear-gradient(135deg, #c0c0c0, #808080);
+        color: #333;
+        transform: rotateY(180deg);
+      }
+
+      @keyframes flip {
+        0% {
+          transform: rotateY(0);
+        }
+        100% {
+          transform: rotateY(var(--end-rotation));
+        }
+      }
+
+      .result-text {
+        font-size: clamp(24px, 5vw, 36px);
+        font-weight: 800;
+        margin: clamp(16px, 3vw, 24px) 0;
+        min-height: 44px;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+      }
+
+      .btn-flip {
+        padding: 16px 48px;
+        background: var(--gold);
+        color: var(--bg);
+        border: none;
+        border-radius: 30px;
+        font-size: 18px;
+        font-weight: 700;
+        cursor: pointer;
+        min-height: 56px;
+        font-family: var(--font);
+        transition: all 0.2s;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .btn-flip:hover {
+        transform: scale(1.05);
+        background: #ffdd33;
+      }
+      .btn-flip:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        transform: none;
+      }
+
+      .stats {
+        display: flex;
+        gap: clamp(20px, 4vw, 40px);
+        justify-content: center;
+        margin-top: clamp(24px, 4vw, 40px);
+      }
+      .stat {
+        text-align: center;
+      }
+      .stat-val {
+        font-family: var(--mono);
+        font-size: clamp(24px, 4vw, 36px);
+        font-weight: 700;
+      }
+      .stat-label {
+        font-size: 11px;
+        color: var(--dim);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+      }
+      .stat-pct {
+        font-family: var(--mono);
+        font-size: 11px;
+        margin-top: 2px;
+      }
+
+      .btn-reset {
+        margin-top: 16px;
+        padding: 8px 16px;
+        background: transparent;
+        border: 1px solid #333;
+        border-radius: 16px;
+        color: var(--dim);
+        font-size: 11px;
+        cursor: pointer;
+        font-family: var(--font);
+      }
+      .btn-reset:hover {
+        border-color: var(--gold);
+        color: var(--gold);
+      }
+
+      footer {
+        position: fixed;
+        bottom: 16px;
+        font-size: 10px;
+        color: #333;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="badge">🪙 PROJECT #72 — KREATIF</div>
+    <div class="game">
+      <h1>Coin <span>Flip</span></h1>
+      <p class="subtitle">Lempar koin virtual</p>
+
+      <div class="coin-container">
+        <div class="coin" id="coin">
+          <div class="coin-face coin-heads">H</div>
+          <div class="coin-face coin-tails">T</div>
+        </div>
+      </div>
+      <div class="result-text" id="result">Lempar!</div>
+      <button class="btn-flip" id="btnFlip" onclick="flipCoin()">
+        🪙 Lempar Koin
+      </button>
+
+      <div class="stats">
+        <div class="stat">
+          <div class="stat-val" id="sHeads" style="color: var(--gold)">0</div>
+          <div class="stat-label">Heads</div>
+          <div class="stat-pct" id="pHeads" style="color: var(--gold)">0%</div>
+        </div>
+        <div class="stat">
+          <div class="stat-val" id="sTotal" style="color: var(--dim)">0</div>
+          <div class="stat-label">Total</div>
+          <div class="stat-pct" style="color: var(--dim)">—</div>
+        </div>
+        <div class="stat">
+          <div class="stat-val" id="sTails" style="color: var(--silver)">0</div>
+          <div class="stat-label">Tails</div>
+          <div class="stat-pct" id="pTails" style="color: var(--silver)">
+            0%
+          </div>
+        </div>
+      </div>
+      <button class="btn-reset" onclick="resetStats()">Reset Statistik</button>
+    </div>
+    <footer>&copy; 2026 Coin Flip</footer>
+    <script>
+      let heads = 0,
+        tails = 0,
+        flipping = false;
+      function flipCoin() {
+        if (flipping) return;
+        flipping = true;
+        document.getElementById("btnFlip").disabled = true;
+        const isHeads = Math.random() < 0.5;
+        const coin = document.getElementById("coin");
+        coin.classList.remove("flipping");
+        void coin.offsetWidth;
+        const rot = isHeads ? 1800 : 1980;
+        coin.style.setProperty("--end-rotation", rot + "deg");
+        coin.classList.add("flipping");
+        setTimeout(() => {
+          flipping = false;
+          document.getElementById("btnFlip").disabled = false;
+          if (isHeads) heads++;
+          else tails++;
+          document.getElementById("result").textContent = isHeads
+            ? "HEADS!"
+            : "TAILS!";
+          document.getElementById("result").style.color = isHeads
+            ? "var(--gold)"
+            : "var(--silver)";
+          updateStats();
+        }, 1000);
+      }
+      function updateStats() {
+        const total = heads + tails;
+        document.getElementById("sHeads").textContent = heads;
+        document.getElementById("sTails").textContent = tails;
+        document.getElementById("sTotal").textContent = total;
+        document.getElementById("pHeads").textContent = total
+          ? Math.round((heads / total) * 100) + "%"
+          : "0%";
+        document.getElementById("pTails").textContent = total
+          ? Math.round((tails / total) * 100) + "%"
+          : "0%";
+      }
+      function resetStats() {
+        heads = 0;
+        tails = 0;
+        updateStats();
+        document.getElementById("result").textContent = "Lempar!";
+        document.getElementById("result").style.color = "#fff";
+      }
+    </script>
+  </body>
+</html>
